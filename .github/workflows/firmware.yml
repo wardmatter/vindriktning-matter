@@ -33,8 +33,9 @@ jobs:
           source "$IDF_PATH/export.sh"
           export ESP_MATTER_PATH="$RUNNER_TEMP/vindriktning-sdk/esp-matter"
           export PATH="$RUNNER_TEMP/vindriktning-sdk/bin:$PATH"
+          cp dependencies.lock "$RUNNER_TEMP/vindriktning-dependencies.lock"
           idf.py build
-          git diff --exit-code -- dependencies.lock
+          diff -u "$RUNNER_TEMP/vindriktning-dependencies.lock" dependencies.lock
           python scripts/package-firmware.py build dist "https://wardmatter.github.io/vindriktning-matter/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

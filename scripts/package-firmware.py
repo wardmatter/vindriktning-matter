@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -37,6 +38,9 @@ def main():
 
     name = "vindriktning-xiao-esp32c6.bin"
     binary = output / name
+    app_binary = build / flasher["app"]["file"]
+    if int(flasher["app"]["offset"], 0) != 0x20000:
+        raise ValueError("Expected the application partition at 0x20000")
     esptool = [sys.executable, "-m", "esptool", "--chip", "esp32c6"]
     flash_parts = [
         item for offset, filename in flasher["flash_files"].items()
@@ -53,13 +57,18 @@ def main():
         offset = int(spec["offset"], 0)
         if image[offset:offset + len(data)] != data:
             raise ValueError(f"Incorrect data at {part} offset {offset:#x}")
-    for image_path in (binary, build / flasher["app"]["file"]):
+    for image_path in (binary, app_binary):
         info = subprocess.check_output(esptool + ["image-info", str(image_path)], text=True)
         if "Chip ID: 13 (ESP32-C6)" not in info or info.count("(valid)") != 2:
             raise ValueError(f"Invalid ESP32-C6 firmware image: {image_path}")
         if image_path != binary and f"App version: {version}" not in info.splitlines():
             raise ValueError(f"Expected firmware version {version}: {image_path}")
-    (output / "SHA256SUMS").write_text(f"{hashlib.sha256(image).hexdigest()}  {name}\n")
+    app_name = "vindriktning-xiao-esp32c6-app.bin"
+    shutil.copyfile(app_binary, output / app_name)
+    (output / "SHA256SUMS").write_text(
+        f"{hashlib.sha256(image).hexdigest()}  {name}\n"
+        f"{hashlib.sha256(app_binary.read_bytes()).hexdigest()}  {app_name}\n"
+    )
 
     (output / "launchpad.toml").write_text(
         f'esp_toml_version = 1.0\nfirmware_images_url = "{site_url}"\n'

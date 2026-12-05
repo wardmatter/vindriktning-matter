@@ -1,6 +1,6 @@
 {
   "checked_on": "2026-12-05",
-  "firmware_version": "2.0.1",
+  "firmware_version": "2.0.2",
   "esp_idf": {
     "release": "v6.1.1",
     "commit": "051e4c4eb20346e043cdd47bc388fde75ff8af63"

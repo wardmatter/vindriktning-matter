@@ -24,6 +24,7 @@ D10 和 5V、GND 在同一排，D10 与 GND 之间隔着 3V3。固件通过 GPIO
 
 ## 设备行为
 
+- Matter Basic Information 报告厂商 `Wardmatter`、产品 `VINDRIKTNING Matter` 和硬件 `XIAO ESP32-C6`。控制器可通过 `NodeLabel` 设置这台设备的个性化名称。开发用 VID、PID 与证明凭据继续用于配对。
 - 标准 Matter Air Quality Sensor 端点（0x002C），含数字 PM2.5 浓度（0x042A），单位 µg/m³。
 - UART 为 9600、8N1，只接收。验证 20 字节帧的帧头和校验和，读取第 5、6 字节（从 0 开始）的 PM2.5。
 - 浓度发生变化时更新，最快每 5 秒一次。首次读数前或连续 60 秒无有效帧时，PM2.5 为未知值。
@@ -78,6 +79,8 @@ idf.py -p /dev/cu.usbmodemXXXX flash monitor
 ```
 
 将串口名替换成 XIAO 实际设备名。控制台走 XIAO 原生 USB Serial/JTAG，波特率 115200。若 USB 设备未枚举，按住 BOOT 再按一下 RESET，松开 BOOT 后重新选择端口。
+
+从本项目 ESP-IDF v2.0.1 升级并保留现有 Matter 配对时，使用 `idf.py -p /dev/cu.usbmodemXXXX app-flash`，只写应用分区。GitHub Releases 也提供应用分区镜像 `vindriktning-xiao-esp32c6-app.bin`，其写入地址为 `0x20000`。
 
 首次从旧 Arduino 固件迁移时，先执行一次 `idf.py -p /dev/cu.usbmodemXXXX erase-flash`，再烧录。它会删除旧固件、配对和网络凭据。
 

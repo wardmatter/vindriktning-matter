@@ -1,5 +1,6 @@
 #include <atomic>
 #include <cstdint>
+#include <cstdio>
 #include <initializer_list>
 
 #include <driver/gpio.h>
@@ -212,6 +213,8 @@ extern "C" void app_main() {
         CONFIG_VINDRIKTNING_UART_RX_GPIO, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
 
     node::config_t nodeConfig;
+    snprintf(nodeConfig.root_node.basic_information.node_label,
+             sizeof(nodeConfig.root_node.basic_information.node_label), "VINDRIKTNING");
     auto *node = node::create(&nodeConfig, nullptr, identify);
     ESP_ERROR_CHECK(node ? ESP_OK : ESP_FAIL);
     ESP_ERROR_CHECK(createSensor(node));

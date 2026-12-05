@@ -1,6 +1,6 @@
 menu "VINDRIKTNING"
     config VINDRIKTNING_UART_RX_GPIO
-        int "PM1006 UART RX GPIO (XIAO D7 is GPIO17)"
+        int "PM1006 UART RX GPIO (XIAO D10 is GPIO18)"
         range 0 23
-        default 17
+        default 18
 endmenu

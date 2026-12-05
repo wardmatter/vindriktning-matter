@@ -1,5 +1,6 @@
 {
   "checked_on": "2026-12-05",
+  "firmware_version": "2.0.1",
   "esp_idf": {
     "release": "v6.1.1",
     "commit": "051e4c4eb20346e043cdd47bc388fde75ff8af63"
@@ -16,23 +17,10 @@
   "flash_bytes": 4194304,
   "hardware": {
     "board": "Seeed Studio XIAO ESP32-C6",
-    "uart_rx_gpio": 17,
+    "uart_rx_pin": "D10",
+    "uart_rx_gpio": 18,
     "rf_switch_enable_gpio": 3,
     "rf_switch_select_gpio": 14
-  },
-  "validation": {
-    "build": "passed",
-    "flash_image": "passed",
-    "pm1006_host_parser": "passed",
-    "hardware": "not connected"
-  },
-  "image": {
-    "file": "VindriktningMatter-XIAO-C6-IDF-6.1.1-Matter-1.6.1.bin",
-    "flash_offset": "0x0",
-    "bytes": 4194304,
-    "app_bytes": 1618160,
-    "app_partition_bytes": 3932160,
-    "sha256": "53bdc5978aa81e2454edad859ebfccf3dad270e539d1d67784d443069b7a059a"
   },
   "build_tools": {
     "gn": "2255 (97b68a0bb62b)",

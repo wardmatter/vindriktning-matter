@@ -22,6 +22,13 @@ def main():
     build = args.build_dir
     output = args.output_dir
     output.mkdir(parents=True, exist_ok=True)
+    versions = json.loads((Path(__file__).resolve().parents[1] / "versions.json").read_text())
+    version = versions["firmware_version"]
+    rx_pin = versions["hardware"]["uart_rx_pin"]
+    rx_gpio = versions["hardware"]["uart_rx_gpio"]
+    sdkconfig = (build / "config" / "sdkconfig.h").read_text().splitlines()
+    if f"#define CONFIG_VINDRIKTNING_UART_RX_GPIO {rx_gpio}" not in sdkconfig:
+        raise ValueError(f"Expected the default UART RX on {rx_pin} / GPIO{rx_gpio}")
     flasher = json.loads((build / "flasher_args.json").read_text())
     if (flasher["extra_esptool_args"]["chip"], flasher["flash_settings"]["flash_size"]) != ("esp32c6", "4MB"):
         raise ValueError("Expected an ESP32-C6 build configured for 4 MB flash")
@@ -50,6 +57,8 @@ def main():
         info = subprocess.check_output(esptool + ["image-info", str(image_path)], text=True)
         if "Chip ID: 13 (ESP32-C6)" not in info or info.count("(valid)") != 2:
             raise ValueError(f"Invalid ESP32-C6 firmware image: {image_path}")
+        if image_path != binary and f"App version: {version}" not in info.splitlines():
+            raise ValueError(f"Expected firmware version {version}: {image_path}")
     (output / "SHA256SUMS").write_text(f"{hashlib.sha256(image).hexdigest()}  {name}\n")
 
     (output / "launchpad.toml").write_text(
@@ -57,7 +66,8 @@ def main():
         'supported_apps = ["VINDRIKTNING_XIAO_C6"]\n\n'
         '[VINDRIKTNING_XIAO_C6]\n'
         'description = "IKEA VINDRIKTNING PM2.5 sensor with Matter over Thread. '
-        'For Seeed XIAO ESP32-C6. Full flash replaces existing firmware and pairing data."\n'
+        f'For Seeed XIAO ESP32-C6, v{version}. Connect REST to {rx_pin} / GPIO{rx_gpio}. '
+        'Full flash replaces existing firmware and pairing data."\n'
         'chipsets = ["ESP32-C6"]\n'
         f'image.esp32-c6 = "{name}"\n'
         'offset = "0x0"\n'

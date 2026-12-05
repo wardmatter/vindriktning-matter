@@ -2,7 +2,7 @@
 
 [用 ESP Launchpad 刷机](https://espressif.github.io/esp-launchpad/?app=VINDRIKTNING_XIAO_C6&flashConfigURL=https%3A%2F%2Fwardmatter.github.io%2Fvindriktning-matter%2Flaunchpad.toml) · [下载已发布固件](https://github.com/wardmatter/vindriktning-matter/releases)
 
-在桌面版 Chrome 或 Edge 中打开 ESP Launchpad，用 USB 连接 XIAO ESP32-C6，点击连接并选择串口，然后烧录 `VINDRIKTNING_XIAO_C6`。整片烧录会覆盖旧固件和配对数据。首版为开发预发布。
+在桌面版 Chrome 或 Edge 中打开 ESP Launchpad，用 USB 连接 XIAO ESP32-C6，点击连接并选择串口，然后烧录 `VINDRIKTNING_XIAO_C6`。整片烧录会覆盖旧固件和配对数据。当前固件为开发预发布。
 
 原生 ESP-IDF 工程。使用 ESP-IDF **v6.1.1**、ESP-Matter **release/v1.6.1** 和该分支固定的 connectedhomeip。完整提交号记录在 `versions.json`。版本核实日期为 2026-12-05。ESP-Matter 本分支的 README 仍推荐 IDF v6.0.2，本工程按要求使用最新正式版 v6.1.1，并单独记录实际编译结果。
 
@@ -14,9 +14,11 @@
 | --- | --- |
 | +5V | 5V / VBUS |
 | GND | GND |
-| REST | D7 / GPIO17，UART RX。信号电平见下文。 |
+| REST | D10 / GPIO18，UART RX。信号电平见下文。 |
 
-你测得的 REST 对地电压为 5 V。乐鑫数据手册给出的 GPIO 高电平输入上限是 VDD + 0.3 V，3.3 V 供电时为 3.6 V。直连方案沿用你提供的板级信息，实际电平兼容性尚未验证。固件接收脚固定为 D7，兼容在 REST 与 D7 之间加电平转换的接法。[ESP32-C6 数据手册，第 5.4 节](https://documentation.espressif.com/esp32-c6_datasheet_en.pdf)
+D10 和 5V、GND 在同一排，D10 与 GND 之间隔着 3V3。固件通过 GPIO 矩阵把 UART1 RX 路由到 D10。v2.0.0 的接收脚是 D7，升级到 v2.0.1 时将 REST 线移到 D10。 [Seeed 引脚表](https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/#pin-map) · [ESP-IDF UART 引脚配置](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32c6/api-reference/peripherals/uart.html)
+
+更换接收脚不会改变 GPIO 电平规格。3.3 V 供电时，高电平输入上限为 3.6 V，实机的 REST 信号电平兼容性尚未验证。 [ESP32-C6 数据手册，第 5.4 节](https://documentation.espressif.com/esp32-c6_datasheet_en.pdf)
 
 原板继续轮询 PM1006 并控制风扇和原装红橙绿指示灯。固件配置 XIAO 的 GPIO3、GPIO14 为低电平以启用板载天线。通过 XIAO USB 接电脑烧录时，先断开 IKEA 到 XIAO 的 +5V 导线。
 
@@ -79,7 +81,7 @@ idf.py -p /dev/cu.usbmodemXXXX flash monitor
 
 首次从旧 Arduino 固件迁移时，先执行一次 `idf.py -p /dev/cu.usbmodemXXXX erase-flash`，再烧录。它会删除旧固件、配对和网络凭据。
 
-也可以设置 `IDF_PATH`、`ESP_MATTER_PATH` 后运行 `bash scripts/build.sh`。工程固定目标为 `esp32c6`，无需选择通用 DevKit 板型。GPIO17 可以在 `idf.py menuconfig` 的 VINDRIKTNING 菜单调整。
+也可以设置 `IDF_PATH`、`ESP_MATTER_PATH` 后运行 `bash scripts/build.sh`。工程固定目标为 `esp32c6`。已有 `sdkconfig` 的本地工作目录会保留原来的 GPIO 设置。可在 `idf.py menuconfig` 的 VINDRIKTNING 菜单将接收脚改为 `18`。
 
 ## 自动构建
 
@@ -87,7 +89,7 @@ idf.py -p /dev/cu.usbmodemXXXX flash monitor
 
 ## 验证状态
 
-已用 ESP-IDF v6.1.1 构建，并校验 ESP32-C6 镜像、分区和 Thread 配置。PM1006 解析器通过了有效帧、零浓度、错误校验和以及截断后恢复检查。整片镜像的 SHA-256 见 `versions.json`。待接板验证 UART 实际读数、Thread 配对及重启后重连。
+各版本的整片镜像和 SHA-256 见 Releases。PM1006 解析器通过了有效帧、零浓度、错误校验和以及截断后恢复检查。待接板验证 UART 实际读数、Thread 配对及重启后重连。
 
 ## 来源
 
